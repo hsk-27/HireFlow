@@ -28,6 +28,11 @@ hireflow:
     max-file-size: 10485760
   seed:
     enabled: false
+  copilot:
+    provider: deterministic
+    api-key: ""
+    model: deterministic-rubric-v1
+    timeout-ms: 5000
 
 logging:
   level:

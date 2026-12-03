@@ -17,6 +17,7 @@ import {
   Layers,
   Award,
   CalendarCheck,
+  Cpu,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/common/Badge';
 
@@ -189,7 +190,7 @@ export const LandingPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="bg-white p-7 rounded-xl border border-slate-200/90 shadow-sm hover:border-slate-300 transition">
             <div className="w-10 h-10 bg-primary-50 text-primary-700 rounded-lg flex items-center justify-center mb-5 border border-primary-200/50">
               <Target className="w-5 h-5" />
@@ -199,7 +200,20 @@ export const LandingPage: React.FC = () => {
               Real-time evaluation against academic thresholds, backlogs, accredited degrees, and branches. Flags applicants with deterministic status badges.
             </p>
             <div className="flex items-center gap-2 text-xs font-bold text-primary-700">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Zero False-Positive Screening
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Deterministic Screening
+            </div>
+          </div>
+
+          <div className="bg-white p-7 rounded-xl border border-slate-200/90 shadow-sm hover:border-slate-300 transition">
+            <div className="w-10 h-10 bg-slate-900 text-primary-300 rounded-lg flex items-center justify-center mb-5 border border-slate-700">
+              <Cpu className="w-5 h-5" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900 mb-2">Tool-Augmented Triage Copilot</h3>
+            <p className="text-xs text-slate-600 leading-relaxed mb-4">
+              Multi-step agentic evaluation synthesizing job specs, candidate dossiers, and interview feedback with inspectable tool traces and state guardrails.
+            </p>
+            <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+              <CheckCircle2 className="w-3.5 h-3.5 text-primary-600" /> Human-in-the-Loop Governance
             </div>
           </div>
 

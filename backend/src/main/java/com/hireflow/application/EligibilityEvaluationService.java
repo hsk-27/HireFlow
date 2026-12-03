@@ -136,7 +136,7 @@ public class EligibilityEvaluationService {
         return new EvaluationResult(finalStatus, String.join("\n", reasons));
     }
 
-    private double calculateTotalExperienceYears(List<CandidateExperience> experiences) {
+    public double calculateTotalExperienceYears(List<CandidateExperience> experiences) {
         if (experiences == null || experiences.isEmpty()) {
             return 0.0;
         }

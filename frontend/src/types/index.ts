@@ -446,3 +446,63 @@ export interface AuthResponseData {
   user: User;
   company?: Company;
 }
+
+export type ExecutionMode = 'DETERMINISTIC_AGENT' | 'GEMINI_REST' | 'OPENAI_COMPATIBLE';
+
+export interface AgentTraceStep {
+  stepIndex: number;
+  toolName: string;
+  status: string;
+  latencyMs: number;
+  inputSummary: string;
+  outputSummary: string;
+}
+
+export interface InterviewProbeQuestion {
+  category: string;
+  question: string;
+  rationale: string;
+}
+
+export interface EvaluationBrief {
+  id: string;
+  applicationId: string;
+  jobId: string;
+  jobTitle: string;
+  candidateName: string;
+  executionMode: ExecutionMode;
+  modelIdentifier: string;
+  fitScore: number;
+  confidenceScore: number;
+  advisoryRecommendation: ApplicationStatus;
+  guardrailApplied: boolean;
+  guardrailNote?: string;
+  executiveSummary: string;
+  matchedStrengths: string[];
+  identifiedGaps: string[];
+  interviewQuestions: InterviewProbeQuestion[];
+  toolTrace: AgentTraceStep[];
+  latencyMs: number;
+  createdAt: string;
+}
+
+export interface DraftRequisitionPayload {
+  title: string;
+  department?: string;
+  location?: string;
+  workplaceType?: string;
+  employmentType?: string;
+  focusKeywords?: string;
+}
+
+export interface DraftRequisitionResponse {
+  description: string;
+  responsibilities: string;
+  requiredQualifications: string;
+  recommendedExperienceMin: number;
+  recommendedMinCgpa: number;
+  suggestedSkills: string[];
+  executionMode: ExecutionMode;
+  modelIdentifier: string;
+  latencyMs: number;
+}

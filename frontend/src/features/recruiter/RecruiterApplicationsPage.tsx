@@ -7,6 +7,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import Pagination from '../../components/common/Pagination';
+import EvaluationBriefPanel from '../../components/copilot/EvaluationBriefPanel';
 import {
   Users,
   Search,
@@ -50,6 +51,7 @@ export default function RecruiterApplicationsPage() {
   } | null>(null);
   const [transitionNotes, setTransitionNotes] = useState('');
   const [transitionError, setTransitionError] = useState<string | null>(null);
+  const [evalError, setEvalError] = useState<string | null>(null);
 
   // Jobs for dropdown filter
   const { data: jobsData } = useQuery({
@@ -95,6 +97,26 @@ export default function RecruiterApplicationsPage() {
     },
     onError: (err: any) => {
       setTransitionError(err.response?.data?.message || 'Failed to update application status');
+    },
+  });
+
+  const { data: evaluationBrief, isLoading: briefLoading } = useQuery({
+    queryKey: ['evaluation-brief', selectedApp?.id],
+    queryFn: async () => {
+      const res = await recruiterApi.getEvaluationBrief(selectedApp!.id);
+      return res.data.data;
+    },
+    enabled: Boolean(selectedApp?.id && isDetailModalOpen),
+  });
+
+  const evaluateMutation = useMutation({
+    mutationFn: (appId: string) => recruiterApi.evaluateApplication(appId),
+    onSuccess: (res, appId) => {
+      queryClient.setQueryData(['evaluation-brief', appId], res.data.data);
+      setEvalError(null);
+    },
+    onError: (err: any) => {
+      setEvalError(err.response?.data?.message || 'Failed to synthesize candidate evaluation brief');
     },
   });
 
@@ -345,6 +367,7 @@ export default function RecruiterApplicationsPage() {
                       className="bg-white rounded-lg p-3.5 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-primary-400/50 transition cursor-pointer flex flex-col justify-between space-y-2.5"
                       onClick={() => {
                         setSelectedApp(app);
+                        setEvalError(null);
                         setIsDetailModalOpen(true);
                       }}
                     >
@@ -424,6 +447,7 @@ export default function RecruiterApplicationsPage() {
                     <button
                       onClick={() => {
                         setSelectedApp(app);
+                        setEvalError(null);
                         setIsDetailModalOpen(true);
                       }}
                       className="inline-flex items-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 hover:text-primary-700 transition"
@@ -504,6 +528,22 @@ export default function RecruiterApplicationsPage() {
                 </a>
               </div>
             )}
+
+            <EvaluationBriefPanel
+              currentStatus={selectedApp.status}
+              brief={evaluationBrief}
+              isLoading={briefLoading}
+              isEvaluating={evaluateMutation.isPending}
+              error={evalError}
+              onRunEvaluation={() => {
+                setEvalError(null);
+                evaluateMutation.mutate(selectedApp.id);
+              }}
+              onApplyRecommendation={(targetStatus, notes) => {
+                setTransitionNotes(notes);
+                setTransitionAction({ targetStatus, notes });
+              }}
+            />
 
             {/* Stage Progression Actions */}
             <div className="border-t border-slate-200 pt-4">

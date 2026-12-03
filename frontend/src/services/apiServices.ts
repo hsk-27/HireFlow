@@ -27,6 +27,9 @@ import {
   TalentLead,
   LeadStatus,
   AuditLog,
+  EvaluationBrief,
+  DraftRequisitionPayload,
+  DraftRequisitionResponse,
 } from '@/types';
 
 // ================= AUTH SERVICE =================
@@ -505,6 +508,12 @@ export const recruiterApi = {
     api.get<ApiResponse<Company>>('/companies/me'),
   updateCompanyProfile: (payload: any) =>
     api.put<ApiResponse<Company>>('/companies/me', payload),
+  getEvaluationBrief: (applicationId: string) =>
+    api.get<ApiResponse<EvaluationBrief | null>>(`/recruiter/copilot/applications/${applicationId}`),
+  evaluateApplication: (applicationId: string) =>
+    api.post<ApiResponse<EvaluationBrief>>(`/recruiter/copilot/applications/${applicationId}/evaluate`),
+  draftRequisitionBrief: (payload: DraftRequisitionPayload) =>
+    api.post<ApiResponse<DraftRequisitionResponse>>('/recruiter/copilot/jobs/draft', payload),
 };
 
 // ================= ADMIN API =================

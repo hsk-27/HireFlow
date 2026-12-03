@@ -7,7 +7,7 @@ import Button from '../../components/common/Button';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 import Pagination from '../../components/common/Pagination';
-import { Plus, Briefcase, MapPin, DollarSign, Users, CheckCircle, XCircle, Archive, AlertCircle, Copy, Search } from 'lucide-react';
+import { Plus, Briefcase, MapPin, DollarSign, Users, CheckCircle, XCircle, Archive, AlertCircle, Copy, Search, Cpu } from 'lucide-react';
 
 export default function RecruiterJobsPage() {
   const queryClient = useQueryClient();
@@ -16,6 +16,8 @@ export default function RecruiterJobsPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [focusKeywords, setFocusKeywords] = useState<string>('');
+  const [draftNote, setDraftNote] = useState<string | null>(null);
 
   // Form state for creating a job
   const [formData, setFormData] = useState({
@@ -77,6 +79,35 @@ export default function RecruiterJobsPage() {
     },
   });
 
+  const draftBriefMutation = useMutation({
+    mutationFn: () =>
+      recruiterApi.draftRequisitionBrief({
+        title: formData.title.trim(),
+        department: formData.department,
+        location: formData.location,
+        workplaceType: formData.workplaceType,
+        employmentType: formData.employmentType,
+        focusKeywords: focusKeywords.trim() || undefined,
+      }),
+    onSuccess: (res) => {
+      const draft = res.data.data;
+      setFormData((prev) => ({
+        ...prev,
+        description: draft.description || prev.description,
+        responsibilities: draft.responsibilities || prev.responsibilities,
+        requirements: draft.requiredQualifications || prev.requirements,
+        minCgpa: draft.recommendedMinCgpa ? String(draft.recommendedMinCgpa) : prev.minCgpa,
+      }));
+      setDraftNote(
+        `Drafted via ${draft.executionMode} (${draft.latencyMs}ms). Suggested stack: ${draft.suggestedSkills.join(', ')}. Review and refine before saving.`
+      );
+      setFormError(null);
+    },
+    onError: (err: any) => {
+      setFormError(err.response?.data?.message || 'Enter a job title first to synthesize a requisition draft');
+    },
+  });
+
   const resetForm = () => {
     setFormData({
       title: '',
@@ -101,6 +132,8 @@ export default function RecruiterJobsPage() {
       strictEnforcement: true,
     });
     setFormError(null);
+    setFocusKeywords('');
+    setDraftNote(null);
   };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
@@ -415,7 +448,7 @@ export default function RecruiterJobsPage() {
                 value={formData.workplaceType}
                 onChange={(e) => setFormData({ ...formData, workplaceType: e.target.value })}
               >
-                <option value="ON_SITE">On-Site</option>
+                <option value="ONSITE">On-Site</option>
                 <option value="HYBRID">Hybrid</option>
                 <option value="REMOTE">Remote</option>
               </select>
@@ -474,6 +507,44 @@ export default function RecruiterJobsPage() {
                 onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
               />
             </div>
+          </div>
+
+          {/* Requisition Brief Synthesizer Toolbar */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
+                <Cpu className="h-4 w-4 text-primary-700" />
+                <span>Structured Requisition Brief Synthesizer</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={draftBriefMutation.isPending}
+                onClick={() => {
+                  if (!formData.title.trim()) {
+                    setFormError('Enter a Job Title first to synthesize a requisition brief.');
+                    return;
+                  }
+                  setFormError(null);
+                  draftBriefMutation.mutate();
+                }}
+              >
+                Auto-Draft Brief & Criteria
+              </Button>
+            </div>
+            <input
+              type="text"
+              placeholder="Optional focus keywords (e.g. Java, Spring Boot, PostgreSQL, REST APIs, distributed systems)..."
+              className="block w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-primary-500 focus:outline-none"
+              value={focusKeywords}
+              onChange={(e) => setFocusKeywords(e.target.value)}
+            />
+            {draftNote && (
+              <p className="text-[11px] font-medium text-primary-800 bg-primary-50 border border-primary-200/80 rounded px-2.5 py-1.5">
+                {draftNote}
+              </p>
+            )}
           </div>
 
           <div>
