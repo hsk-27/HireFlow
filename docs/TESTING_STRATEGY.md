@@ -34,7 +34,9 @@ Located in `backend/src/test/java/com/hireflow/`:
 | `RecruitmentLifecycleIntegrationTest` | Full end-to-end recruitment pipeline (company approval → job publication → application → eligibility → interview → offer → hire) | 1 | **PASSED** |
 | `AdminCompanyIntegrationTest` | Administrative governance: approvals, rejections with justification, suspensions, audit trail verification, RBAC guards | 2 | **PASSED** |
 | `TalentPoolIntegrationTest` | Manual lead sourcing, multipart CSV ingestion with deduplication, status updates, tenant isolation, 400 Bad Request enum validation | 1 | **PASSED** |
-| **Total Backend Tests** | | **29** | **100% PASS** |
+| `GuardrailPolicyValidatorTest` | Fit-score clamping, INELIGIBLE score caps, REVIEW_REQUIRED stage gating, illegal state-machine jump repair | 5 | **PASSED** |
+| `CopilotControllerIntegrationTest` | End-to-end agentic evaluation run, 5-step tool trace persistence, requisition brief drafting, cross-tenant isolation, RBAC guards | 1 | **PASSED** |
+| **Total Backend Tests** | | **35** | **100% PASS** |
 
 ### 2.2 Secondary Tool Tests (Python 3 / pytest)
 Located in `tools/candidate-importer/tests/`:
@@ -53,7 +55,7 @@ Located in `tools/candidate-importer/tests/`:
 | **Total Importer Tests** | | **9** | **100% PASS** |
 
 ### 2.3 Frontend Tests (React 18 / TypeScript / Vitest)
-Located in `frontend/src/components/common/__tests__/`:
+Located in `frontend/src/components/`:
 
 | Test Suite | Assertions Verified | Status |
 |---|---|---|
@@ -62,7 +64,8 @@ Located in `frontend/src/components/common/__tests__/`:
 | `StatusBadge.test.tsx` | Label normalization, color-coded variants across application, offer, and company states | **PASSED** |
 | `Modal.test.tsx` | Open/closed rendering, title and children display, backdrop click, Escape key listener | **PASSED** |
 | `Pagination.test.tsx` | Boundary conditions (hidden if totalPages <= 1), previous/next page button disabling and events | **PASSED** |
-| **Total Frontend Tests** | | **15** | **100% PASS** |
+| `EvaluationBriefPanel.test.tsx` | Empty state synthesis trigger, fit score & guardrail rendering, expandable 5-step tool trace, human confirmation callback | **PASSED** |
+| **Total Frontend Tests** | | **18** | **100% PASS** |
 
 ---
 

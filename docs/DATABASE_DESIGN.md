@@ -31,6 +31,7 @@ erDiagram
     APPLICATIONS ||--o{ APPLICATION_STATUS_HISTORY : "tracks transitions"
     APPLICATIONS ||--o{ INTERVIEWS : "scheduled for"
     APPLICATIONS ||--o{ OFFERS : "awarded"
+    APPLICATIONS ||--o{ CANDIDATE_EVALUATION_BRIEFS : "synthesized briefs"
 
     INTERVIEWS ||--o{ INTERVIEW_FEEDBACK : "evaluated with"
 ```
@@ -150,6 +151,7 @@ erDiagram
 
 - **`interviews`** & **`interview_feedback`**: Structured interview rounds and scorecards.
 - **`offers`**: Official job offers with salary, start date, expiration, and candidate acceptance/rejection notes.
+- **`candidate_evaluation_briefs`**: Persisted multi-step agentic triage briefs bound to `(application_id, company_id)`, storing fit score (`0-100`), confidence score, guardrail adjustment notes, tailored interview probes, and JSON tool-execution trace telemetry (`execution_mode`, `model_identifier`, `latency_ms`).
 
 ---
 
@@ -157,8 +159,9 @@ erDiagram
 
 1. **Version Control:**
    - All DDL and seed migrations reside in `backend/src/main/resources/db/migration/`.
-   - `V1__init_schema.sql`: Establishes all 22 tables, foreign keys, check constraints, and performance indexes.
+   - `V1__init_schema.sql`: Establishes core tables, foreign keys, check constraints, and performance indexes.
    - `V2__seed_skills.sql`: Seeds reference technological skills.
+   - `V3__add_evaluation_briefs.sql`: Adds `candidate_evaluation_briefs` table and composite lookup indexes.
 2. **Deterministic Startup:**
    - On application launch, Flyway validates checksums of previous migrations before applying pending scripts.
    - Hibernate `ddl-auto` is set to `validate` in production, ensuring Hibernate never alters production tables dynamically.

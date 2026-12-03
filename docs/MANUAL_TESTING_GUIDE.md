@@ -76,6 +76,7 @@ The database is pre-seeded with realistic data across all roles. You can click t
 2. Navigate to **Job Openings** (`/recruiter/jobs`):
    - Click **"Post New Job"**.
    - Enter Job Title: `Senior Distributed Systems Architect`, Department: `Engineering`, Location: `San Francisco, CA (Hybrid)`.
+   - Optionally enter focus keywords (`Java, PostgreSQL, distributed systems`) and click **"Auto-Draft Brief & Criteria"** to synthesize the description, responsibilities, qualifications, and baseline screening rules before customizing.
    - Set Minimum Experience: `5 years`, Base Salary: `$160,000 - $210,000`.
    - Configure **Academic & Experience Eligibility Criteria**:
      - Minimum CGPA: `7.5`
@@ -94,6 +95,7 @@ The database is pre-seeded with realistic data across all roles. You can click t
    - Click on any applicant card/row to open the **Applicant Review Drawer**:
      - Verify candidate CGPA, education, experience, and uploaded resume.
      - Verify the **Automated Eligibility Status** badge (`ELIGIBLE`).
+     - In the **Agentic Triage & Fit Brief** panel, click **"Run Agentic Evaluation"** to inspect the `0-100` fit score, matched competencies, gap findings, tailored interview probes, and expandable 5-step tool execution trace.
 5. Progress the candidate's stage:
    - Change stage from `UNDER_REVIEW` to `SHORTLISTED`.
    - Change stage from `SHORTLISTED` to `INTERVIEW`.

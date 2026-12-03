@@ -125,6 +125,9 @@ Requires `ROLE_RECRUITER` and company association. All endpoints enforce tenant 
 | `POST` | `/recruiter/talent-pool/leads` | Manually add sourced lead |
 | `POST` | `/recruiter/talent-pool/import` | Bulk ingest leads from CSV file |
 | `PATCH` | `/recruiter/talent-pool/leads/{id}/status` | Update lead status (`CONTACTED`, `CONVERTED`, etc.) |
+| `POST` | `/recruiter/copilot/applications/{id}/evaluate` | Run 5-step tool-augmented candidate fit evaluation & persist brief |
+| `GET` | `/recruiter/copilot/applications/{id}` | Retrieve latest persisted evaluation brief & tool execution trace |
+| `POST` | `/recruiter/copilot/jobs/draft` | Draft structured job description, qualifications, and baseline criteria |
 
 ---
 

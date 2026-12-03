@@ -30,7 +30,12 @@ flowchart TD
             TP["talentpool<br/>(Leads & CSV Ingestion)"]
             NOTIF["notification<br/>(In-App Event Dispatch)"]
             AUDIT["audit<br/>(Immutable Event Sinks)"]
+            COPILOT["copilot<br/>(Agentic Triage & Briefs)"]
         end
+    end
+
+    subgraph External_Or_Local [Reasoning Provider Boundary]
+        LLM["Gemini / OpenAI Gateway<br/>(Optional REST + Local Fallback)"]
     end
 
     subgraph Data & Storage Tier
@@ -41,9 +46,10 @@ flowchart TD
     SPA -->|HTTPS / JSON| NGINX
     CLI -->|REST API / Bearer Token| NGINX
     NGINX -->|Reverse Proxy / HTTP| SEC
-    SEC --> AUTH & USER & COMP & CAND & JOB & APP & INTV & OFR & TP & NOTIF & AUDIT
+    SEC --> AUTH & USER & COMP & CAND & JOB & APP & INTV & OFR & TP & NOTIF & AUDIT & COPILOT
     
-    AUTH & USER & COMP & CAND & JOB & APP & INTV & OFR & TP & NOTIF & AUDIT -->|Spring Data JPA / Hibernate| PG
+    COPILOT -->|Structured JSON / Timeout| LLM
+    AUTH & USER & COMP & CAND & JOB & APP & INTV & OFR & TP & NOTIF & AUDIT & COPILOT -->|Spring Data JPA / Hibernate| PG
     CAND -->|Resumes & Transcripts| FS
 ```
 
@@ -55,7 +61,8 @@ flowchart TD
 - **Runtime:** Java 21 (LTS) on Eclipse Temurin JRE.
 - **Framework:** Spring Boot 3.3.4.
 - **Data Access:** Spring Data JPA with Hibernate ORM and HikariCP connection pooling.
-- **Database Migrations:** Flyway versioned migrations (`V1__init_schema.sql`, `V2__seed_skills.sql`).
+- **Database Migrations:** Flyway versioned migrations (`V1__init_schema.sql`, `V2__seed_skills.sql`, `V3__add_evaluation_briefs.sql`).
+- **Agentic Evaluation Pipeline (`copilot`):** Multi-step tool-use orchestration with tenant-scoped DB tools, optional Gemini/OpenAI structured JSON inference via Spring `RestClient`, deterministic heuristic synthesis fallback, and policy guardrails enforced against `ApplicationStateMachine`.
 - **Security:** Spring Security 6 stateless filter chain using RFC 7519 JWT access tokens and database-backed SHA-256 hashed refresh tokens.
 - **File Parsing & Security:** Apache Tika for MIME-type validation and SHA-256 checksumming for uploaded candidate documents.
 - **Documentation:** Springdoc OpenAPI 3.0 generating interactive Swagger UI at `/swagger-ui/index.html`.
